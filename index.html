@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>seed_playground.sh</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./icons/icon-192.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+    <meta name="theme-color" content="#050807" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #050807;
+        font-family: "JetBrains Mono", monospace;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 56px 24px;
+      }
+
+      #app {
+        width: 420px;
+        max-width: 92vw;
+        background: #050807;
+        border: 1px solid rgba(95, 230, 163, 0.2);
+        border-radius: 6px;
+        padding: 28px 24px 26px;
+        box-shadow:
+          0 40px 80px -30px rgba(0, 0, 0, 0.8),
+          0 0 0 1px rgba(95, 230, 163, 0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .warning {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: rgba(242, 183, 85, 0.08);
+        border: 1px solid rgba(242, 183, 85, 0.3);
+        border-radius: 3px;
+        padding: 12px 14px;
+      }
+      .warning-icon {
+        color: #f2b755;
+        font-size: 15px;
+        line-height: 1;
+      }
+      .warning-text {
+        color: #e0b871;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid rgba(95, 230, 163, 0.15);
+        padding-bottom: 14px;
+      }
+      .header-prompt {
+        color: #5fe6a3;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .header-title {
+        color: #8ff5bc;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .header-sub {
+        color: #2f6b4c;
+        font-size: 11px;
+      }
+
+      .section-label {
+        color: #2f6b4c;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      .lang-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .lang-chip {
+        cursor: pointer;
+        padding: 6px 11px;
+        border-radius: 3px;
+        font-size: 12.5px;
+        font-weight: 600;
+        font-family: "JetBrains Mono", monospace;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          border-color 0.15s;
+        background: transparent;
+        color: #5fe6a3;
+        border: 1px solid transparent;
+        user-select: none;
+      }
+      .lang-chip.active {
+        background: rgba(95, 230, 163, 0.14);
+        color: #8ff5bc;
+        border-color: rgba(95, 230, 163, 0.35);
+      }
+
+      .count-toggle {
+        display: flex;
+        background: #0d1912;
+        border-radius: 3px;
+        padding: 4px;
+        gap: 4px;
+        border: 1px solid rgba(95, 230, 163, 0.1);
+      }
+      .count-btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 0;
+        border-radius: 3px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "JetBrains Mono", monospace;
+        background: transparent;
+        color: #2f6b4c;
+        transition:
+          background 0.15s,
+          color 0.15s;
+        user-select: none;
+      }
+      .count-btn.active {
+        background: #0f2418;
+        color: #5fe6a3;
+      }
+
+      .generate-btn {
+        cursor: pointer;
+        text-align: center;
+        padding: 13px 0;
+        border-radius: 3px;
+        background: #5fe6a3;
+        color: #052312;
+        font-weight: 700;
+        font-size: 13.5px;
+        font-family: "JetBrains Mono", monospace;
+        letter-spacing: 0.02em;
+        box-shadow: 0 0 20px -4px rgba(95, 230, 163, 0.5);
+        user-select: none;
+        transition: opacity 0.15s;
+      }
+      .generate-btn:hover {
+        opacity: 0.9;
+      }
+      .generate-btn.busy {
+        opacity: 0.7;
+        cursor: default;
+      }
+
+      .word-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .word-cell {
+        background: #0d1912;
+        border: 1px solid rgba(95, 230, 163, 0.12);
+        border-radius: 3px;
+        padding: 8px 9px;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .word-num {
+        color: #2f6b4c;
+        font-size: 10.5px;
+        min-width: 14px;
+      }
+      .word-text {
+        color: #8ff5bc;
+        font-size: 13px;
+      }
+
+      .empty-state {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 120px;
+        border: 1px dashed rgba(95, 230, 163, 0.15);
+        border-radius: 3px;
+        color: #2f6b4c;
+        font-size: 12px;
+      }
+
+      .copy-btn {
+        cursor: pointer;
+        text-align: center;
+        padding: 11px 0;
+        border-radius: 3px;
+        font-weight: 600;
+        font-size: 13px;
+        font-family: "JetBrains Mono", monospace;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          border-color 0.15s;
+        background: #0d1912;
+        border: 1px solid rgba(95, 230, 163, 0.25);
+        color: #5fe6a3;
+        user-select: none;
+      }
+      .copy-btn.copied {
+        background: rgba(95, 230, 163, 0.14);
+        border-color: #5fe6a3;
+        color: #8ff5bc;
+      }
+
+      .lang-note {
+        color: #2f6b4c;
+        font-size: 10.5px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="warning">
+        <div class="warning-icon">!</div>
+        <div class="warning-text">
+          TESTING TOOL ONLY. Never use a phrase generated on this page to secure
+          real funds.
+        </div>
+      </div>
+
+      <div class="header">
+        <div class="header-prompt">&gt;_</div>
+        <div>
+          <div class="header-title">seed_playground.sh</div>
+          <div class="header-sub">bip39 mnemonic generator</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">lang</div>
+        <div class="lang-chips" id="langChips"></div>
+      </div>
+
+      <div>
+        <div class="section-label">length</div>
+        <div class="count-toggle">
+          <div class="count-btn active" id="btn12" onclick="setCount(12)">
+            12
+          </div>
+          <div class="count-btn" id="btn24" onclick="setCount(24)">24</div>
+        </div>
+      </div>
+
+      <div class="generate-btn" id="generateBtn" onclick="generate()">
+        $ Generate mnemonic
+      </div>
+
+      <div class="word-grid hidden" id="wordGrid"></div>
+
+      <div class="empty-state" id="emptyState">awaiting command...</div>
+
+      <div class="copy-btn hidden" id="copyBtn" onclick="copy()">
+        Copy to clipboard
+      </div>
+
+      <div class="lang-note hidden" id="langNote"></div>
+    </div>
+
+    <script type="module">
+      const languages = [
+        { code: "en", native: "English" },
+        { code: "ja", native: "日本語" },
+        { code: "ko", native: "한국어" },
+        { code: "es", native: "Español" },
+        { code: "zh-Hans", native: "简体中文" },
+        { code: "zh-Hant", native: "繁體中文" },
+        { code: "fr", native: "Français" },
+        { code: "it", native: "Italiano" },
+        { code: "cs", native: "Čeština" },
+        { code: "pt", native: "Português" },
+      ];
+
+      const langNames = {
+        en: "English",
+        ja: "Japanese",
+        ko: "Korean",
+        es: "Spanish",
+        "zh-Hans": "Chinese (Simplified)",
+        "zh-Hant": "Chinese (Traditional)",
+        fr: "French",
+        it: "Italian",
+        cs: "Czech",
+        pt: "Portuguese",
+      };
+
+      const wordlistModules = {
+        en: "https://esm.sh/@scure/bip39@1.3.0/wordlists/english.js",
+        ja: "https://esm.sh/@scure/bip39@1.3.0/wordlists/japanese.js",
+        ko: "https://esm.sh/@scure/bip39@1.3.0/wordlists/korean.js",
+        es: "https://esm.sh/@scure/bip39@1.3.0/wordlists/spanish.js",
+        "zh-Hans":
+          "https://esm.sh/@scure/bip39@1.3.0/wordlists/simplified-chinese.js",
+        "zh-Hant":
+          "https://esm.sh/@scure/bip39@1.3.0/wordlists/traditional-chinese.js",
+        fr: "https://esm.sh/@scure/bip39@1.3.0/wordlists/french.js",
+        it: "https://esm.sh/@scure/bip39@1.3.0/wordlists/italian.js",
+        cs: "https://esm.sh/@scure/bip39@1.3.0/wordlists/czech.js",
+        pt: "https://esm.sh/@scure/bip39@1.3.0/wordlists/portuguese.js",
+      };
+
+      let state = {
+        lang: "en",
+        count: 12,
+        words: [],
+        busy: false,
+        copied: false,
+      };
+      const wordlistCache = {};
+
+      // Build language chips
+      const chipsEl = document.getElementById("langChips");
+      languages.forEach((l) => {
+        const chip = document.createElement("div");
+        chip.className = "lang-chip" + (l.code === "en" ? " active" : "");
+        chip.textContent = l.native;
+        chip.dataset.code = l.code;
+        chip.addEventListener("click", () => setLang(l.code));
+        chipsEl.appendChild(chip);
+      });
+
+      window.setLang = function (code) {
+        state.lang = code;
+        document.querySelectorAll(".lang-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.code === code);
+        });
+        render();
+      };
+
+      window.setCount = function (count) {
+        state.count = count;
+        document
+          .getElementById("btn12")
+          .classList.toggle("active", count === 12);
+        document
+          .getElementById("btn24")
+          .classList.toggle("active", count === 24);
+      };
+
+      async function getWordlist(lang) {
+        if (wordlistCache[lang]) return wordlistCache[lang];
+        const url = wordlistModules[lang];
+        const mod = await import(url);
+        const list = mod.wordlist || mod.default;
+        wordlistCache[lang] = list;
+        return list;
+      }
+
+      window.generate = async function () {
+        if (state.busy) return;
+        state.busy = true;
+        state.copied = false;
+        renderGenerateBtn();
+
+        try {
+          const list = await getWordlist(state.lang);
+          const count = state.count;
+          const entBits = count === 24 ? 256 : 128;
+          const entBytes = entBits / 8;
+          const entropy = crypto.getRandomValues(new Uint8Array(entBytes));
+          const hashBuf = await crypto.subtle.digest("SHA-256", entropy);
+          const hashBytes = new Uint8Array(hashBuf);
+          const csBits = entBits / 32;
+
+          let bits = "";
+          for (const b of entropy) bits += b.toString(2).padStart(8, "0");
+          let hbits = "";
+          for (const b of hashBytes) hbits += b.toString(2).padStart(8, "0");
+          bits += hbits.slice(0, csBits);
+
+          const words = [];
+          for (let i = 0; i < bits.length; i += 11) {
+            words.push(list[parseInt(bits.slice(i, i + 11), 2)]);
+          }
+
+          await new Promise((r) => setTimeout(r, 260));
+          state.words = words;
+        } catch (e) {
+          console.error("Generation failed:", e);
+        }
+
+        state.busy = false;
+        render();
+      };
+
+      window.copy = async function () {
+        if (!state.words.length) return;
+        const sep = state.lang === "ja" ? "　" : " ";
+        const text = state.words.join(sep);
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {}
+        state.copied = true;
+        renderCopyBtn();
+        setTimeout(() => {
+          state.copied = false;
+          renderCopyBtn();
+        }, 1800);
+      };
+
+      function renderGenerateBtn() {
+        const btn = document.getElementById("generateBtn");
+        const hasWords = state.words.length > 0;
+        btn.textContent =
+          "$ " +
+          (state.busy
+            ? "Generating…"
+            : hasWords
+              ? "Generate new mnemonic"
+              : "Generate mnemonic");
+        btn.classList.toggle("busy", state.busy);
+      }
+
+      function renderCopyBtn() {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = state.copied
+          ? "Copied to clipboard"
+          : "Copy to clipboard";
+        btn.classList.toggle("copied", state.copied);
+      }
+
+      function render() {
+        const hasWords = state.words.length > 0;
+        const isNonEn = state.lang !== "en";
+
+        // Word grid
+        const grid = document.getElementById("wordGrid");
+        const empty = document.getElementById("emptyState");
+        const copyBtn = document.getElementById("copyBtn");
+        const langNote = document.getElementById("langNote");
+
+        grid.classList.toggle("hidden", !hasWords);
+        empty.classList.toggle("hidden", hasWords);
+        copyBtn.classList.toggle("hidden", !hasWords);
+        langNote.classList.toggle("hidden", !isNonEn);
+
+        if (hasWords) {
+          grid.innerHTML = "";
+          state.words.forEach((word, i) => {
+            const cell = document.createElement("div");
+            cell.className = "word-cell";
+            cell.innerHTML = `<span class="word-num">${i + 1}</span><span class="word-text">${word}</span>`;
+            grid.appendChild(cell);
+          });
+        }
+
+        if (isNonEn) {
+          langNote.innerHTML = `# ${langNames[state.lang]} wordlist via @scure/bip39`;
+        }
+
+        renderGenerateBtn();
+        renderCopyBtn();
+      }
+
+      render();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "BIP39 Playground",
+  "short_name": "BIP39",
+  "description": "BIP39 mnemonic seed phrase generator for testing",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050807",
+  "theme_color": "#050807",
+  "icons": [
+    { "src": "./icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" },
+    { "src": "./icons/icon-192.svg", "sizes": "512x512", "type": "image/svg+xml" }
+  ]
+}
